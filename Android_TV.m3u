@@ -1,13 +1,13 @@
 #EXTM3U
-#EXTINF:-1  tvg-logo="https://i.imgur.com/pGODsgh.png" group-title="  ",Upgrade Error
+#EXTINF:-1  tvg-logo="https://i.imgur.com/pGODsgh.png" group-title="   ",Upgrade Error
 #EXTVLCOPT:http-referrer=https://
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36 EdgA/158.0.0.0
 https://github.com/And-Ptr/GRTV/raw/refs/heads/main/singal_HacType.mp4?.m3u8
-#EXTINF:-1  tvg-logo=" https://i.imgur.com/ywQLiaf.png" group-title="  ",No Signal
+#EXTINF:-1  tvg-logo=" https://i.imgur.com/ywQLiaf.png" group-title="   ",No Signal
 #EXTVLCOPT:http-referrer=https://
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36 EdgA/158.0.0.0
 https://github.com/And-Ptr/GRTV/raw/refs/heads/main/singal.mp4?.m3u8
-#EXTINF:-1  tvg-logo="https://i.imgur.com/qv0SfmZ.png" group-title="  ",Error Channel Not Found
+#EXTINF:-1  tvg-logo="https://i.imgur.com/qv0SfmZ.png" group-title="   ",Error Channel Not Found
 #EXTVLCOPT:http-referrer=https://
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36 EdgA/158.0.0.0
 https://
