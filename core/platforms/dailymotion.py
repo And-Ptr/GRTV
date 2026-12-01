@@ -36,5 +36,3 @@ if __name__ == '__main__':
     else:
         video_id = sys.argv[1]
         get_dailymotion_streams(video_id)
-
-
