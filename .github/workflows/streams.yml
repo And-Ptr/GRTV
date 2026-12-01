@@ -2,7 +2,7 @@ name: grabbing streams
 
 on:
   schedule:
-    - cron: '0 */2 * * *'
+    - cron: '0 */15 * * *'
   
   
   workflow_dispatch:
