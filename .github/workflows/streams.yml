@@ -2,45 +2,29 @@ name: grabbing streams
 
 on:
   schedule:
-    - cron: '0 */1 * * *'
+    - cron: '0 */2 * * *'
+  
+  
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    permissions:
-      contents: write
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+      - uses: actions/checkout@v2
 
-      - name: Cache pip
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-
-      - name: Install dependencies
+       
+      - name: config
         run: |
-          python3 -m pip install -U pip
-          python3 -m pip install -U yt-dlp requests
-
-      - name: Configure git
+          git config --global user.email "<>"
+          git config --global user.name "Update"
+      
+      
+      - name: grab m3u files
         run: |
-          git config --global user.email "actions@github.com"
-          git config --global user.name "Update Bot"
-
-      - name: Grab m3u files
-        working-directory: ./core/platforms
-        continue-on-error: true
-        run: |
-          # Twitch Streams      
+            pwd
+            cd ./core/platforms/
           python3 twitch.py 34100tv > ../../streams/34100tv.m3u8
           python3 twitch.py altertvcy > ../../streams/ALTER_CY.m3u8
           python3 twitch.py aktinaradio > ../../streams/AKTINA_RADIO.m3u8
@@ -71,16 +55,14 @@ jobs:
           python3 twitch.py midnightsumo > ../../streams/SUMO.m3u8
           python3 twitch.py xtvision > ../../streams/XTVISION.m3u8
           python3 twitch.py xtvision2 > ../../streams/XTVISION_2.m3u8 
-          
-          # Dailymotion Streams
           python3 dailymotion.py xar7s56 > ../../streams/EURONEWS.m3u8
           python3 dailymotion.py x3b68jn > ../../streams/C_NEWS.m3u8
-
-      - name: Commit & Push changes
+      - name: git add
         run: |
           git add -A
-          git commit -m "streams updated" || echo "No changes"
+          ls -la 
+          
+      - name: commit & push
+        run: |
+          git commit -m "streams updated"
           git push
-
-
-
