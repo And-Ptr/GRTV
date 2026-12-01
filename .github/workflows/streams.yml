@@ -25,25 +25,38 @@ jobs:
         run: |
             pwd
             cd ./core/platforms/
-            python3 twitch.py pellatv > ../../streams/Pellatv.m3u8
-            python3 twitch.py astratv2019 > ../../streams/Astra_TV_bup.m3u8
-            python3 twitch.py konitsaplustv > ../../streams/konitsaplustv.m3u8
-            python3 twitch.py pakoestream > ../../streams/pakoe.m3u8
-            python3 twitch.py 247gaminglabgr > ../../streams/gaminglabtv.m3u8
-            python3 twitch.py diavata_tv > ../../streams/diabatatv.m3u8
-            python3 twitch.py aktinaradio > ../../streams/aktinaradio.m3u8
-            python3 twitch.py dtptvnet > ../../streams/DTP.m3u8
-            python3 dailymotion.py x2j7kha > ../../streams/Euronews_Greece.m3u8
-            python3 dailymotion.py k5Hfx6eeaTjBE5zRXcn > ../../streams/starkebup.m3u8
-            python3 dailymotion.py 1ilp5b3jja3168a4092 > ../../streams/starkebup2.m3u8
-            python3 twitch.py flashtvofficial2008 > ../../streams/FlashTV.m3u8
-            python3 twitch.py orthodoxiaradio > ../../streams/Orthodoxia_Radio_TV.m3u8
-            python3 twitch.py xtvision > ../../streams/XTV.m3u8
-            python3 twitch.py xtvision2 > ../../streams/XTV2.m3u8
-            python3 twitch.py iviewtvgr > ../../streams/iviewtvgr.m3u8
-            python3 twitch.py alithiavideo > ../../streams/alithiatv.m3u8
-            python3 twitch.py hotbeatstv > ../../streams/hotbeatstv.m3u8     
-            python3 twitch.py farostv1959 > ../../streams/farostvchurch.m3u8
+          python3 twitch.py 34100tv > ../../streams/34100tv.m3u8
+          python3 twitch.py altertvcy > ../../streams/ALTER_CY.m3u8
+          python3 twitch.py aktinaradio > ../../streams/AKTINA_RADIO.m3u8
+          python3 twitch.py alithiavideo > ../../streams/ALITHIA_TV.m3u8
+          python3 twitch.py radiotvanemosgr > ../../streams/ANEMOS_RADIO.m3u8
+          python3 twitch.py astratv2021 > ../../streams/ASTRA_TV.m3u8
+          python3 twitch.py astratv2019 > ../../streams/ASTRA_TV_2.m3u8
+          python3 twitch.py chanialivetv > ../../streams/CHANIA_TV.m3u8
+          python3 twitch.py diavata_tv > ../../streams/DIABATA_TV.m3u8
+          python3 twitch.py dtptvnet > ../../streams/DTP.m3u8
+          python3 twitch.py ellada943fm > ../../streams/ELLADA_TV.m3U8
+          python3 twitch.py failarmy > ../../streams/FAILARMY.m3u8
+          python3 twitch.py farostv1959 > ../../streams/FAROS_TV_EKKLISIA.m3u8
+          python3 twitch.py fatsabooktv > ../../streams/FATSABOOK_TV.m3u8
+          python3 twitch.py younowflashtv > ../../streams/FLASH_TV.m3u8
+          python3 twitch.py freeangelwebtv > ../../streams/FREE_ANGEL.m3u8
+          python3 twitch.py 247gaminglabgr > ../../streams/GAMING_LAB.m3u8
+          python3 twitch.py hotbeatstv > ../../streams/HOTBEAST_TV.m3u8
+          python3 twitch.py iviewtvgr > ../../streams/IVIEW_TV.m3u8
+          python3 twitch.py konitsaplustv > ../../streams/KONITSA_TV.m3u8
+          python3 twitch.py radiomakedonia > ../../streams/MAKEDONIA_RADIO.m3u8
+          python3 twitch.py oloutheradio > ../../streams/OLOUTHE_RADIO.m3u8
+          python3 twitch.py ontv2023 > ../../streams/ON_TV.m3u8
+          python3 twitch.py orthodoxiaradio > ../../streams/ORTHODOXIA_TV.m3u8
+          python3 twitch.py pakoestream > ../../streams/PAKOE_TV.m3u8
+          python3 twitch.py pellatv > ../../streams/PELLA_TV.m3u8
+          python3 twitch.py zefstv1 > ../../streams/PLUTON_TV.m3u8
+          python3 twitch.py midnightsumo > ../../streams/SUMO.m3u8
+          python3 twitch.py xtvision > ../../streams/XTVISION.m3u8
+          python3 twitch.py xtvision2 > ../../streams/XTVISION_2.m3u8 
+          python3 dailymotion.py xar7s56 > ../../streams/EURONEWS.m3u8
+          python3 dailymotion.py x3b68jn > ../../streams/C_NEWS.m3u8
       - name: git add
         run: |
           git add -A
