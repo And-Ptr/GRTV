@@ -1,68 +1,4 @@
-import asyncio
-import os
-from playwright.async_api import async_playwright
-
-SITE_URL = "https://www.arttv.info/p/art.html"
-OUTPUT_DIR = "streams"
-OUTPUT_FILE = "art.m3u8"
-
-
-async def fetch_stream():
-
-    found = None
-
-    async with async_playwright() as p:
-
-        browser = await p.chromium.launch(
-            headless=True,
-            args=["--no-sandbox"]
-        )
-
-        page = await browser.new_page()
-
-        def handle_request(request):
-            nonlocal found
-
-            url = request.url
-
-            if ".m3u8" in url.lower():
-                print("FOUND STREAM:")
-                print(url)
-
-                if found is None:
-                    found = url
-
-        page.on("request", handle_request)
-
-        print("OPENING PAGE")
-        print(SITE_URL)
-
-        await page.goto(
-            SITE_URL,
-            wait_until="domcontentloaded",
-            timeout=30000
-        )
-
-        for i in range(30):
-
-            if found:
-                print("STREAM DETECTED")
-                print(found)
-
-                await browser.close()
-
-                return found
-
-            print(f"WAITING {i+1}/30")
-
-            await asyncio.sleep(1)
-
-        await browser.close()
-
-        return None
-
-
-def save_stream(url):
+def save_stream(master_url):
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -71,30 +7,25 @@ def save_stream(url):
         OUTPUT_FILE
     )
 
-    content = f"""#EXTM3U
-#EXTINF:-1 tvg-name="art" group-title="ΑΤΤΙΚΗ",ART TV
-{url}
-"""
+    try:
+        with urllib.request.urlopen(master_url, timeout=20) as r:
+            content = r.read().decode("utf-8", errors="ignore")
 
-    print("WRITING FILE")
-    print(path)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
 
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(content)
+        print("Saved master playlist content")
+        print(path)
 
-    print("FILE CONTENT:")
-    print(open(path, "r", encoding="utf-8").read())
-
-    print("ABSOLUTE PATH:")
-    print(os.path.abspath(path))
+    except Exception as e:
+        print("Download error:", e)
 
 
 if __name__ == "__main__":
 
     stream = asyncio.run(fetch_stream())
 
-    print("RESULT:")
-    print(stream)
+    print("RESULT:", stream)
 
     if stream:
         save_stream(stream)
