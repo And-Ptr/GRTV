@@ -4,15 +4,20 @@ import re
 from playwright.async_api import async_playwright
 
 SITE_URL = "https://www.arttv.info/p/art.html"
+
 OUTPUT_DIR = "streams"
 OUTPUT_FILE = "art.m3u8"
 
 
 async def fetch_stream():
     async with async_playwright() as p:
+
         browser = await p.chromium.launch(
             headless=True,
-            args=["--no-sandbox"]
+            args=[
+                "--no-sandbox",
+                "--disable-setuid-sandbox"
+            ]
         )
 
         page = await browser.new_page()
@@ -21,7 +26,7 @@ async def fetch_stream():
 
         def collect(url):
             if ".m3u8" in url.lower():
-                print("FOUND:", url)
+                print(f"FOUND: {url}")
                 streams.add(url)
 
         page.on("request", lambda r: collect(r.url))
@@ -29,93 +34,82 @@ async def fetch_stream():
 
         print("Opening:", SITE_URL)
 
-        await page.goto(
-            SITE_URL,
-            wait_until="networkidle",
-            timeout=90000
-        )
+        try:
+            await page.goto(
+                SITE_URL,
+                wait_until="domcontentloaded",
+                timeout=30000
+            )
+        except Exception as e:
+            print("Goto warning:", e)
 
-        await asyncio.sleep(10)
+        # περιμένουμε έως 30 δευτερόλεπτα
+        for _ in range(30):
 
-        # Έλεγχος κύριας σελίδας
-        html = await page.content()
+            if streams:
+                stream = next(iter(streams))
 
-        urls = re.findall(
-            r'https://[^"\'>\s]+',
-            html,
-            re.IGNORECASE
-        )
+                await browser.close()
 
-        for url in urls:
-            if ".m3u8" in url:
-                streams.add(url)
+                return stream
 
-        # Εύρεση iframe
-        iframe_urls = []
+            await asyncio.sleep(1)
 
-        frames = await page.locator("iframe").evaluate_all(
-            """els => els.map(e => e.src).filter(Boolean)"""
-        )
+        # ψάξε και μέσα στο HTML
+        try:
+            html = await page.content()
 
-        iframe_urls.extend(frames)
+            urls = re.findall(
+                r'https://[^"\'>\s]+',
+                html
+            )
 
-        print("IFRAMES FOUND:", len(iframe_urls))
+            for url in urls:
+                if ".m3u8" in url.lower():
+                    print("FOUND IN HTML:", url)
 
-        for iframe_url in iframe_urls:
-            try:
-                print("Opening iframe:", iframe_url)
+                    await browser.close()
 
-                iframe_page = await browser.new_page()
+                    return url
 
-                iframe_page.on(
-                    "request",
-                    lambda r: collect(r.url)
-                )
+        except Exception as e:
+            print("HTML parse error:", e)
 
-                iframe_page.on(
-                    "response",
-                    lambda r: collect(r.url)
-                )
+        # ψάξε σε όλα τα iframes
+        try:
+            for frame in page.frames:
 
-                await iframe_page.goto(
-                    iframe_url,
-                    wait_until="networkidle",
-                    timeout=60000
-                )
+                try:
+                    frame_html = await frame.content()
 
-                await asyncio.sleep(10)
+                    urls = re.findall(
+                        r'https://[^"\'>\s]+',
+                        frame_html
+                    )
 
-                iframe_html = await iframe_page.content()
+                    for url in urls:
 
-                urls = re.findall(
-                    r'https://[^"\'>\s]+',
-                    iframe_html,
-                    re.IGNORECASE
-                )
+                        if ".m3u8" in url.lower():
 
-                for url in urls:
-                    if ".m3u8" in url:
-                        streams.add(url)
+                            print("FOUND IN FRAME:", url)
 
-                await iframe_page.close()
+                            await browser.close()
 
-            except Exception as e:
-                print("IFRAME ERROR:", e)
+                            return url
+
+                except:
+                    pass
+
+        except Exception as e:
+            print("Frame error:", e)
 
         await browser.close()
-
-        # Προτίμηση σε rumble CDN
-        for url in streams:
-            if "rumble" in url.lower():
-                return url
-
-        if streams:
-            return list(streams)[0]
 
         return None
 
 
 def save_stream(url):
+
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     path = os.path.join(
@@ -123,19 +117,20 @@ def save_stream(url):
         OUTPUT_FILE
     )
 
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(
-f"""#EXTM3U
+    content = f"""#EXTM3U
 #EXTINF:-1 tvg-name="art" group-title="ΑΤΤΙΚΗ",ART TV
 {url}
 """
-        )
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
 
     print("Saved:", path)
     print("Stream:", url)
 
 
 if __name__ == "__main__":
+
     stream = asyncio.run(fetch_stream())
 
     if stream:
