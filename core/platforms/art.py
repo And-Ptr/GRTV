@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 
 SITE_URL = "https://www.arttv.info/p/art.html"
 OUTPUT_DIR = "streams"
-OUTPUT_FILE = "Art.m3u8"  # Αρχείο εξόδου
+OUTPUT_FILE = "art.m3u8"  # Αρχείο εξόδου
 
 async def fetch_stream():
     async with async_playwright() as p:
