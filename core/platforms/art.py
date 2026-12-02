@@ -9,7 +9,7 @@ OUTPUT_FILE = "art.m3u8"
 
 async def fetch_stream():
 
-    found_stream = None
+    found = None
 
     async with async_playwright() as p:
 
@@ -21,20 +21,21 @@ async def fetch_stream():
         page = await browser.new_page()
 
         def handle_request(request):
-            nonlocal found_stream
+            nonlocal found
 
             url = request.url
 
-            if (
-                ".m3u8" in url.lower()
-                and found_stream is None
-            ):
-                found_stream = url
-                print(f"FOUND: {url}")
+            if ".m3u8" in url.lower():
+                print("FOUND STREAM:")
+                print(url)
+
+                if found is None:
+                    found = url
 
         page.on("request", handle_request)
 
-        print(f"Opening: {SITE_URL}")
+        print("OPENING PAGE")
+        print(SITE_URL)
 
         await page.goto(
             SITE_URL,
@@ -42,12 +43,17 @@ async def fetch_stream():
             timeout=30000
         )
 
-        # περιμένει μέχρι 30 sec να εμφανιστεί m3u8
-        for _ in range(30):
+        for i in range(30):
 
-            if found_stream:
+            if found:
+                print("STREAM DETECTED")
+                print(found)
+
                 await browser.close()
-                return found_stream
+
+                return found
+
+            print(f"WAITING {i+1}/30")
 
             await asyncio.sleep(1)
 
@@ -65,21 +71,30 @@ def save_stream(url):
         OUTPUT_FILE
     )
 
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(
-f"""#EXTM3U
+    content = f"""#EXTM3U
 #EXTINF:-1 tvg-name="art" group-title="ΑΤΤΙΚΗ",ART TV
 {url}
 """
-        )
 
-    print("Saved:", path)
-    print("URL:", url)
+    print("WRITING FILE")
+    print(path)
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+    print("FILE CONTENT:")
+    print(open(path, "r", encoding="utf-8").read())
+
+    print("ABSOLUTE PATH:")
+    print(os.path.abspath(path))
 
 
 if __name__ == "__main__":
 
     stream = asyncio.run(fetch_stream())
+
+    print("RESULT:")
+    print(stream)
 
     if stream:
         save_stream(stream)
