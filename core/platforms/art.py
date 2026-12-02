@@ -1,107 +1,55 @@
 import asyncio
 import os
-import re
 from playwright.async_api import async_playwright
 
 SITE_URL = "https://www.arttv.info/p/art.html"
-
 OUTPUT_DIR = "streams"
 OUTPUT_FILE = "art.m3u8"
 
 
 async def fetch_stream():
+
+    found_stream = None
+
     async with async_playwright() as p:
 
         browser = await p.chromium.launch(
             headless=True,
-            args=[
-                "--no-sandbox",
-                "--disable-setuid-sandbox"
-            ]
+            args=["--no-sandbox"]
         )
 
         page = await browser.new_page()
 
-        streams = set()
+        def handle_request(request):
+            nonlocal found_stream
 
-        def collect(url):
-            if ".m3u8" in url.lower():
+            url = request.url
+
+            if (
+                ".m3u8" in url.lower()
+                and found_stream is None
+            ):
+                found_stream = url
                 print(f"FOUND: {url}")
-                streams.add(url)
 
-        page.on("request", lambda r: collect(r.url))
-        page.on("response", lambda r: collect(r.url))
+        page.on("request", handle_request)
 
-        print("Opening:", SITE_URL)
+        print(f"Opening: {SITE_URL}")
 
-        try:
-            await page.goto(
-                SITE_URL,
-                wait_until="domcontentloaded",
-                timeout=30000
-            )
-        except Exception as e:
-            print("Goto warning:", e)
+        await page.goto(
+            SITE_URL,
+            wait_until="domcontentloaded",
+            timeout=30000
+        )
 
-        # περιμένουμε έως 30 δευτερόλεπτα
+        # περιμένει μέχρι 30 sec να εμφανιστεί m3u8
         for _ in range(30):
 
-            if streams:
-                stream = next(iter(streams))
-
+            if found_stream:
                 await browser.close()
-
-                return stream
+                return found_stream
 
             await asyncio.sleep(1)
-
-        # ψάξε και μέσα στο HTML
-        try:
-            html = await page.content()
-
-            urls = re.findall(
-                r'https://[^"\'>\s]+',
-                html
-            )
-
-            for url in urls:
-                if ".m3u8" in url.lower():
-                    print("FOUND IN HTML:", url)
-
-                    await browser.close()
-
-                    return url
-
-        except Exception as e:
-            print("HTML parse error:", e)
-
-        # ψάξε σε όλα τα iframes
-        try:
-            for frame in page.frames:
-
-                try:
-                    frame_html = await frame.content()
-
-                    urls = re.findall(
-                        r'https://[^"\'>\s]+',
-                        frame_html
-                    )
-
-                    for url in urls:
-
-                        if ".m3u8" in url.lower():
-
-                            print("FOUND IN FRAME:", url)
-
-                            await browser.close()
-
-                            return url
-
-                except:
-                    pass
-
-        except Exception as e:
-            print("Frame error:", e)
 
         await browser.close()
 
@@ -117,16 +65,16 @@ def save_stream(url):
         OUTPUT_FILE
     )
 
-    content = f"""#EXTM3U
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(
+f"""#EXTM3U
 #EXTINF:-1 tvg-name="art" group-title="ΑΤΤΙΚΗ",ART TV
 {url}
 """
-
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(content)
+        )
 
     print("Saved:", path)
-    print("Stream:", url)
+    print("URL:", url)
 
 
 if __name__ == "__main__":
