@@ -1,10 +1,8 @@
 import asyncio
 import os
 import urllib.request
-from urllib.parse import urljoin
 
 from playwright.async_api import async_playwright
-
 
 SITE_URL = "https://www.arttv.info/p/art.html"
 
@@ -18,7 +16,10 @@ async def fetch_master_url():
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             headless=True,
-            args=["--no-sandbox"]
+            args=[
+                "--no-sandbox",
+                "--disable-setuid-sandbox"
+            ]
         )
 
         page = await browser.new_page()
@@ -55,49 +56,7 @@ async def fetch_master_url():
         return found_url
 
 
-def get_final_url(master_url):
-    print("Downloading master playlist:")
-    print(master_url)
-
-    req = urllib.request.Request(
-        master_url,
-        headers={
-            "User-Agent": "Mozilla/5.0"
-        }
-    )
-
-    with urllib.request.urlopen(req, timeout=20) as response:
-        content = response.read().decode(
-            "utf-8",
-            errors="ignore"
-        )
-
-    print("PLAYLIST CONTENT:")
-    print(content)
-
-    lines = content.splitlines()
-
-    for line in lines:
-        line = line.strip()
-
-        if not line:
-            continue
-
-        if line.startswith("#"):
-            continue
-
-        if ".m3u8" in line.lower():
-            final_url = urljoin(master_url, line)
-
-            print("FINAL URL:")
-            print(final_url)
-
-            return final_url
-
-    return master_url
-
-
-def save_stream(final_url):
+def save_master_playlist(master_url):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     path = os.path.join(
@@ -105,16 +64,40 @@ def save_stream(final_url):
         OUTPUT_FILE
     )
 
-    content = f"""#EXTM3U
-#EXTINF:-1 tvg-name="art" group-title="ΑΤΤΙΚΗ",ART TV
-{final_url}
-"""
+    print("Downloading playlist:")
+    print(master_url)
 
-    with open(path, "w", encoding="utf-8") as f:
+    request = urllib.request.Request(
+        master_url,
+        headers={
+            "User-Agent": "Mozilla/5.0"
+        }
+    )
+
+    with urllib.request.urlopen(
+        request,
+        timeout=20
+    ) as response:
+
+        content = response.read().decode(
+            "utf-8",
+            errors="ignore"
+        )
+
+    with open(
+        path,
+        "w",
+        encoding="utf-8"
+    ) as f:
         f.write(content)
 
     print("Saved:", path)
-    print("URL:", final_url)
+    print("Absolute path:", os.path.abspath(path))
+
+    print("First lines of playlist:")
+
+    for line in content.splitlines()[:10]:
+        print(line)
 
 
 if __name__ == "__main__":
@@ -127,12 +110,8 @@ if __name__ == "__main__":
 
     if master_url:
 
-        final_url = get_final_url(
+        save_master_playlist(
             master_url
-        )
-
-        save_stream(
-            final_url
         )
 
         print("SUCCESS")
