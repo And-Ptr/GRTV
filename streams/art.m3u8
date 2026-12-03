@@ -1,2 +1,3 @@
 #EXTM3U
-https://rumble.com/live-hls-dvr/F_4f3TnwCf8/playlist.m3u8?level=0
+#EXTINF:-1 tvg-name="art" group-title="ΑΤΤΙΚΗ",ART TV
+https://hugh.cdn.rumble.cloud/live/41ac4fe/live-hls/8h8c-zktc/chunklist_i0_DVR.m3u8
